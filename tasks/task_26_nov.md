@@ -1,0 +1,1 @@
+- Combat toys pass: Shrapnel Can (bounce, cook, cook-off), Pitch Jar fire pools, Rattler lure (pulls the horde and the boss's charge), Tripwire, Sentry Post, five power-ups with HUD timers, the Shunt dash, toy lockers on both maps, and the director's Scatter counter; 106 unit tests and the smoke bot pass; docs, writeup and presenter brief updated.

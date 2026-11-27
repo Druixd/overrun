@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overrun</title>
+  <meta name="description" content="Overrun: a round-based zombie shooter prototype with a learning horde director, bait-able boss charges and a daily outbreak.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <canvas id="game" aria-label="Game view"></canvas>
+
+  <div id="hud" hidden>
+    <div id="hurt"></div>
+    <div id="speedLines"></div>
+    <div id="pulse"></div>
+    <div id="sideWarn"></div>
+    <div id="dmgLayer" aria-hidden="true"></div>
+    <div id="scope" hidden aria-hidden="true"><i class="h"></i><i class="v"></i><i class="c"></i></div>
+    <div id="crosshair" aria-hidden="true"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+    <div id="hitmarker" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div id="dmgDir" aria-hidden="true"><i></i></div>
+
+    <div id="round"><span id="roundNum">1</span><span id="roundLeftWrap"><span id="roundIcon" class="ico"></span><span id="roundLeft"></span></span></div>
+    <div id="counters" aria-label="Active director counters"></div>
+
+    <div id="points"><span id="coinIcon" class="ico"></span><span id="pointsNum">500</span><div id="pointsFeed"></div></div>
+    <div id="vitals">
+      <div id="hpBar"><i id="hpFill"></i><span id="hpText"></span></div>
+      <div id="xpBar"><i id="xpFill"></i><span id="lvl">1</span></div>
+      <div id="perks"></div>
+    </div>
+
+    <div id="powers" aria-live="polite"></div>
+    <div id="toys" aria-label="Throwables, placeables and dash"></div>
+    <div id="weapon">
+      <div id="gunName"></div>
+      <div id="gunEl" hidden></div>
+      <div id="ammoNum"><b id="mag">10</b><span id="reserve">70</span></div>
+      <div id="gunCards"></div>
+      <div id="slots"></div>
+      <div id="ability" hidden></div>
+    </div>
+    <div id="reloadHint" hidden>R</div>
+
+    <div id="prompt" hidden></div>
+    <div id="banner"></div>
+    <div id="beat" aria-live="polite"></div>
+    <div id="toasts" aria-live="polite"></div>
+
+    <div id="bossBar" hidden><div class="name"></div><div class="bar"><i></i></div></div>
+    <div id="bossCue"></div>
+    <div id="opening" hidden><b>OPENING</b><div class="timer"><i></i></div></div>
+    <div id="dropArrow" hidden><div class="ring"><div class="arrow"></div></div></div>
+    <div id="holdRing" hidden></div>
+    <div id="cook" hidden aria-hidden="true"></div>
+    <div id="powerFlash" aria-hidden="true"></div>
+    <div id="powerCard" aria-live="polite"></div>
+    <div id="bossArrow" hidden><div class="ring"><div class="arrow"></div></div></div>
+    <div id="sheet" hidden></div>
+    <div id="grain"></div>
+  </div>
+
+  <div id="overlay" hidden></div>
+  <div id="fade"></div>
+  <div id="boot">Loading Overrun…<br><small>Needs a desktop browser with WebGL. If this stays, the page must be served over http(s), not opened as a file.</small></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

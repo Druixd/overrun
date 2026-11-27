@@ -1,0 +1,16 @@
+- Built the Overrun Q1 prototype: pure logic modules (economy, cards, weapons, director, boss bait, daily outbreak, maps, navigation) with 59 node unit tests.
+- Built the Three.js game layer: two maps chained by bosses, wall guns, Scrap Crate, the Forge, tonics, level-up cards, director counters and readout, boss telegraphs and stagger payoff, daily outbreak records and unlocks, synthesised audio and gore FX.
+- Ran a headless bot smoke test; fixed stale boss hitboxes and added an ammo refill on boss summon and stagger.
+- Wrote question-1-writeup.md (Clarity, then Humanizer), presenter-brief.md, CREDITS.md, README.md, project.md and design.md.
+- Revised the Q1 writeup and presenter brief after review: added the Left 4 Dead AI Director comparison, player-authored outbreaks, a mobile section and the premium-vs-F2P reasoning.
+- Second pass from playtest feedback: movement-shooter controller (slide, bunny hop, double jump, wall-run, mantle, pads), larger maps with height and refuges, window/grate/vent/dirt entrances with telegraphs and board rebuilding, stylised undead roster with rigs and animation, leapers counter and mobility signals, mid-round events and escalation, viewmodel arms with per-gun reloads, layered synthesised audio, icon HUD with look-at prompt, director beat cards and stat deltas; 75 unit tests and an in-repo smoke test.
+- Updated CREDITS, project.md, design.md, the Q1 writeup and the presenter brief for the second pass.
+- Rebuilt the title screen to fit one screen with no scroll: logo, one-line tag, compact daily card, Play, free run and boss practice row, unlock rings; controls and settings moved behind corner buttons.
+- Made wall-buy and crate guns readable: brighter self-lit display models, a warm glow behind each board, bigger scale, and a pooled light per gun wall.
+- Fixed the Scrap Crate gun clipping through the lid (hovers higher, faces the player, lid swings fully back) and replaced the rifle's blocked ADS with a full-screen scope view and zoom.
+- Windows are now real openings: the wall cell is rebuilt as sill, lintel and jambs around a recess, with a dark cold-lit back, so zombies are visible tearing boards from inside the window.
+- Movement abilities are now unlocked per run: base kit is sprint, jump, slide and pads; level-up cards add Second Leap, Climber, Air Control and Wallrunner, with early picks guaranteed to offer one; 77 unit tests.
+- Fixed zombies stuck at walls (asymmetric diagonal rule trapped walkers beside ledges; height-blind chase), added stuck recovery and a ledge leap for a growing share of the horde.
+- New recoil module with per-gun profiles, stacking and camera punch (old kick was ~3 mm and 0.4 degrees); see-through red dot, aligned iron sights, crosshair hidden on ADS.
+- Textured, bevelled gun materials (steel, polymer, wood) shared by viewmodel and wall guns; lighting rework (neutral fog, key and fill, plank crates); hunched enemy silhouettes and stronger rim light.
+- Supply drop rebuilt as an event: parachute crate, smoke beacon, edge arrow, slam, zombie crowd, hold-to-open with loot burst, despawn ring; fixed a crash from a delayed altar toast. 83 unit tests and the smoke test pass.

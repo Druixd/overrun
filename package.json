@@ -1,0 +1,11 @@
+{
+  "name": "overrun-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Overrun: a browser prototype for the Lila Game Designer test, Question 1",
+  "scripts": {
+    "dev": "pnpm dlx serve .",
+    "test": "node --test",
+    "smoke": "node --import ./tools/smoke/register.mjs tools/smoke/smoke.mjs"
+  }
+}

@@ -1,0 +1,7 @@
+- Added a `pnpm dev` script (static server via `pnpm dlx serve .`) and noted it in project.md.
+- Reworked the element visuals and clarity: real Cinder Core and Arc Coil parts with heat, embers and a crackling spark gap; flames, charring and thick lightning in the world; element numbers on Forge cards; an element tag on the HUD; the boss now burns and the Arc Coil jumps off boss hits. Added a unit test and smoke checks.
+- Fixed overlays closing on stray input: level-up and Forge screens no longer focus a card, and ignore clicks and keys for 0.4 s after opening.
+- Expanded the Saltworks and Glasshouse to ten wings each, with seeded gates, wall guns, entrances and reinforcements. Gave every deck two stair routes and fitted cover to each room. Checked connectivity across 256 map configurations.
+- Added ten guns and made recoil move the camera aim and shot direction, including while aiming down sights. Added tests for the roster, recoil patterns and recovery.
+- Fixed the title-screen crash by keeping wing passages clear of walls beside lockers, tonics and windows. Verified wall facings and connectivity across 514 seeded maps.
+- Reworked the combat mix with sharper shots, heavier impacts, positional enemy cues and an adaptive industrial score. Added 18 CC0 foley clips and checked asset loading, fallback cues and score timing.
