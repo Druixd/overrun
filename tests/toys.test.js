@@ -11,7 +11,8 @@ import {
 import { ARENAS, buildGrid } from '../src/logic/maps.js';
 import { createRng } from '../src/logic/rng.js';
 
-const grid = buildGrid(ARENAS.pan);
+// a flat, empty 24 x 24 room: the pan arena without its terraces
+const grid = buildGrid({ ...ARENAS.pan, decks: [], platforms: [] });
 
 test('inventory starts with two Shrapnel Cans and refills one per round up to the cap', () => {
   let inv = createInventory();

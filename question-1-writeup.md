@@ -11,7 +11,7 @@ Overrun is a first-person, round-based zombie shooter played at movement-shooter
 The genre's problem is repetition. Every map has a solved route, and once you know it, each run plays the same. Variety alone doesn't fix that, because players keep finding the dominant strategy and repeating it. Overrun answers on three layers. Runs change: a boss sends you down a chain of maps with your build intact, and you choose each gun's upgrades yourself instead of taking a flat damage bump. The game also answers how you play, and the boss rewards what you built:
 
 1. **The horde learns your habits, and tells you so.** Left 4 Dead's AI Director paces intensity out of sight, from how stressed and hurt you are. Ours is legible: after every round it reads your strategy, names the counter it's sending and why, and pays you 400 points for adapting. Camp the Loading Yard and burrowers dig up behind you. Let one gun do the work and plated zombies shrug it off.
-2. **The boss is a weapon if you can aim it.** Each boss charges in a telegraphed lane. Every zombie it plows through slows it, and the third one stops it dead with its weak point open. You can dodge, or you can line the horde up so the boss stops where your build wants it. This is my Question 3 feature, made playable.
+2. **The boss is a weapon if you can aim it.** Each boss charges in a telegraphed lane. Every zombie it plows through slows it, and the third one stops it dead with its weak point open. You can dodge, or you can line the horde up so the boss stops where your build wants it. This is Saltback, the first boss from my Question 3 spec, made playable. The Q3 spec goes further: every boss attack leaves terrain that reshapes the arena.
 
 Why someone plays: the genre's core pleasure (a crowd of zombies coming apart under a gun you built) is still the centre of every round. The director and the boss give that pleasure somewhere new to go each run.
 
@@ -35,11 +35,11 @@ Everything in the plan's loop is playable:
 | Power-ups | Kills sometimes drop a glowing pickup: Double Take (double points), Glass Bones (every hit kills), Full Belt (full ammo), Hush (everything in sight drops) and Shutters (every window rebuilt). Each has its own icon, colour, chord and on-screen timer. |
 | Director | Reads 12 signals, including time in the air and on high ground, plus how much of the killing your toys do. It runs 7 counters. A judgement lands as a sting, a red screen pulse and a big icon card with one line of reason. Tab shows what it sees. |
 | Mid-round events | From round 2: a supply drop, a power surge (red lights, a faster horde, double points) or a brute. The lighting, fog and music escalate with the round. |
-| Boss bait | Saltback and Thornmother, both running the Q3 charge-and-stagger rules. A Rattler thrown behind a crowd pulls the boss's aim onto it, so its charge runs through the crowd. That makes a stagger likely, at the cost of a toy. |
+| Boss bait | Saltback and Thornmother, both running Saltback's charge-and-stagger rules from the Q3 spec. A Rattler thrown behind a crowd pulls the boss's aim onto it, so its charge runs through the crowd. That makes a stagger likely, at the cost of a toy. |
 | Daily outbreak | One seed per UTC day: map order, layout, starting mutation, featured card, two banned cards. Records per day, today shown beside yesterday, three unlocks. |
 | Feel | Hit markers and kill confirms, damage numbers, gore chunks and blood decals, head pops, limb breaks, screen shake, hit-stop and synthesised sound: layered gunshots with a reverb tail, reload foley, footsteps, and a distant horde bed that swells with the number alive. |
 
-Two boss-practice buttons on the title screen drop you straight into the Saltback fight with a close-range or a piercing build. They exist so a reviewer can reach the Q3 mechanic in 30 seconds.
+Two boss-practice buttons on the title screen drop you straight into the Saltback fight with a close-range or a piercing build. They exist so a reviewer can reach the Q3 boss charge in 30 seconds.
 
 ## Core loop and first session
 
@@ -141,13 +141,13 @@ Cost is small because each outbreak is one short request with a few thousand tok
 ### What I'd test first
 
 1. Does the director feel smart or unfair? Run 8 to 10 genre players for three runs each. After each run, ask them to explain why the last counter appeared. If they can say it back ("I camped, so they dug"), it reads. If they say "random" or "cheap", the announcement or the rule needs work.
-2. Do players discover boss bait on their own? Use the Q3 playtest: no hint beyond the in-game callout, then ask what caused the stagger. Track intentional staggers separately from lucky ones.
+2. Do players discover boss bait on their own? Give no hint beyond the in-game callout, then ask what caused the stagger. Track intentional staggers separately from lucky ones.
 3. Is the first boss reachable in a first session? The altar wakes after 3 rounds, roughly 4 to 6 minutes in. Measure how many first-time players get there.
 
 ### What would make me kill it or change direction
 
 - Players can't tell what the director did, even with the reasons on screen. Then the director becomes noise layered on randomness, which is the complaint we set out to fix. I'd simplify to one counter at a time before cutting it.
-- Staggers stay accidental after three boss fights. If players never aim the charge, the boss is just a dodge check, and the Q3 thesis fails in first person. I'd test a top-down camera variant before dropping the mechanic.
+- Staggers stay accidental after three boss fights. If players never aim the charge, the boss is just a dodge check, and boss bait fails in first person. I'd test a top-down camera variant before dropping the mechanic.
 - The daily doesn't pull people back. If day-2 return is no better for players who saw yesterday's result than for those who didn't, the hook isn't the outbreak.
 
 ### Numbers I'd watch at soft launch
@@ -180,7 +180,7 @@ Cost is small because each outbreak is one short request with a few thousand tok
 PC comes first, but most of Overrun isn't tied to it. The director, the daily outbreak, the records, the cards and the boss rules are pure logic modules with no input or rendering code, so they would run unchanged on a phone. What changes is the hands:
 
 - Aim assist and auto-fire. On touch, guns fire when the reticle is on a zombie, with assist that pulls toward heads. Skill moves from aim to positioning, which is where boss bait lives anyway.
-- A twin-stick mode. A top-down camera with move and aim sticks makes the charge lane fully visible, the readability problem first person has. It's also the Q3 survivor-like, so the same boss rules serve both.
+- A twin-stick mode. A top-down camera with move and aim sticks makes the charge lane fully visible, the readability problem first person has. It's also the Q3 survivor-like's camera, so Saltback and the arena-shaping bosses from that spec would carry over.
 - Shorter rounds. Fewer, tougher zombies per round and the altar after 2 rounds instead of 3, so a session fits a commute.
 - Movement. Slide and double jump become buttons, and wall-runs trigger automatically, as they already do, when you skim a wall at speed.
 
@@ -190,6 +190,6 @@ A shared daily seed would let PC and phone players compete on the same outbreak.
 
 - Platform: Desktop browser for the test, and PC first as the launch decision. See "Mobile" above.
 - Single player: Co-op is the first post-prototype feature.
-- Tuning: All numbers (prices, health, boss health, director thresholds) are first guesses that need playtesting. The boss rules use the Q3 spec's timings with one tile scaled to 1.4 m for first person.
+- Tuning: All numbers (prices, health, boss health, director thresholds) are first guesses that need playtesting. The boss charge uses timings from an earlier Q3 draft (1.2 s tracking, 0.65 s lock) with one tile scaled to 1.4 m for first person.
 - Assets: Every model is built from boxes at runtime and every sound is synthesised. The enemy style takes cues from reference images of a commercial undead pack, used for style only. A CC0 voxel art repo was reviewed, but its sea creatures didn't fit the roster. The only third-party pieces are Three.js (MIT) and two Google Fonts (SIL Open Font License). See `CREDITS.md`.
 - Pausing: Single player, so the Forge and card screens pause the game.

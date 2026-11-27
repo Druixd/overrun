@@ -334,11 +334,15 @@ export class Viewmodel {
     const pos = HIP.clone().lerp(adsPos, this.ads);
     // every layer adds: sway + bob + breathing + landing + recoil
     pos.x += bx + this.swayX * 0.4 * swayK;
-    pos.y += by + breathe + this.swayY * 0.4 * swayK + s.land.v * 0.05 - rc.pitch * 0.04;
-    pos.z += rc.z;
-    let rx = this.swayY * swayK + rc.pitch;
-    let ry = this.swayX * swayK + rc.yaw;
-    let rz = this.swayX * 0.5 * swayK + rc.roll;
+    // Aiming down sights, the sight stays on the screen centre: recoil there is
+    // the camera's aim moving (the crosshair climbs with the view), so the gun
+    // itself only shoves back and rolls a touch. From the hip it tilts freely.
+    const vis = 1 - this.ads * 0.92;
+    pos.y += by + breathe + this.swayY * 0.4 * swayK + s.land.v * 0.05 - rc.pitch * 0.04 * vis;
+    pos.z += rc.z * (1 - this.ads * 0.35);
+    let rx = this.swayY * swayK + rc.pitch * vis;
+    let ry = this.swayX * swayK + rc.yaw * vis;
+    let rz = this.swayX * 0.5 * swayK + rc.roll * (1 - this.ads * 0.6);
     // sprint pose: gun tipped down and across
     pos.x -= 0.05 * this.sprint;
     pos.y -= 0.05 * this.sprint;

@@ -28,7 +28,33 @@ export const BASE_RULES = {
   swipeCooldown: 1.6,
   chargeDamage: 40,
   thornsOnMiss: false,
+  // between charges the boss uses its acts; every one is telegraphed
+  acts: ['slam', 'hurl', 'roar'],
+  actCooldown: [4.5, 3.2, 2.4], // by phase
+  firstAct: 1.0,
 };
+
+// Acts: a wind-up you can read, then the attack. The numbers live here so
+// tests and the fight share them.
+export const ACTS = {
+  // ground slam: shockwave rings roll out along the floor; jump them
+  slam: { windup: 0.95, ringSpeed: 10, ringMax: 16, ringWidth: 0.9, damage: 30 },
+  // a lobbed boulder (or seed pod) at where you are heading; a marker shows the landing
+  hurl: { windup: 0.85, flight: 0.95, radius: 2.4, damage: 28, lead: 0.9 },
+  // roots burst up under you and beside you after a short delay
+  roots: { windup: 0.55, delay: 0.9, radius: 1.5, damage: 26, spread: 2.6 },
+  // a roar that pulls zombies in: more bait for the next charge
+  roar: { windup: 1.1, base: 3, perPhase: 2 },
+};
+
+// Health thresholds for phases 1 and 2. Each new phase roars, and the boss
+// moves, swings and acts faster; in the last phase a missed charge chains
+// straight into another.
+export const PHASES = [0.66, 0.33];
+export function phaseFor(boss) {
+  const k = boss.hp / boss.maxHp;
+  return k <= PHASES[1] ? 2 : k <= PHASES[0] ? 1 : 0;
+}
 
 export const BOSSES = {
   saltback: {
@@ -45,7 +71,7 @@ export const BOSSES = {
     baseHp: 5400,
     // tracks faster and reaches further; a charge that hits nothing leaves a
     // line of thorns, so the safe dodge costs you floor space
-    rules: { trackTime: 1.0, reachTiles: 12, thornsOnMiss: true },
+    rules: { trackTime: 1.0, reachTiles: 12, thornsOnMiss: true, acts: ['roots', 'hurl', 'roar'] },
   },
 };
 
@@ -71,7 +97,13 @@ export function createBoss(kindId, { x, z, hp, facing = 0 }) {
     traveled: 0,
     origin: null,
     swipeCd: 1,
-    stats: { charges: 0, staggers: 0, misses: 0 },
+    phase: 0,
+    act: null, // { id, t, target?, spots? } while winding up
+    actCd: rules.firstAct,
+    actIdx: 0,
+    lastAct: null,
+    chained: false,
+    stats: { charges: 0, staggers: 0, misses: 0, acts: 0 },
   };
 }
 
@@ -131,23 +163,40 @@ export function updateBoss(boss, dt, world) {
     case 'pursuit': {
       boss.timer -= dt;
       boss.swipeCd -= dt;
+      boss.actCd -= dt;
       const vx = player.x - boss.x;
       const vz = player.z - boss.z;
       const dist = Math.hypot(vx, vz);
       if (dist > 0.01) boss.facing = Math.atan2(vz, vx);
+      // a new phase: roar first, then everything is quicker
+      const ph = phaseFor(boss);
+      if (ph > boss.phase && !boss.act) {
+        boss.phase = ph;
+        events.push({ type: 'phase', phase: ph });
+        startAct(boss, 'roar', world, events);
+      }
+      if (boss.act) {
+        stepAct(boss, dt, world, events);
+        break;
+      }
+      const pace = 1 + 0.25 * boss.phase;
       if (dist > R.swipeRange * 0.75) {
-        const step = Math.min(R.pursuitSpeed * dt, dist - R.swipeRange * 0.75);
+        const step = Math.min(R.pursuitSpeed * pace * dt, dist - R.swipeRange * 0.75);
         boss.x += (vx / dist) * step;
         boss.z += (vz / dist) * step;
         clampToArena(boss, arena);
       }
       if (dist <= R.swipeRange && boss.swipeCd <= 0) {
-        boss.swipeCd = R.swipeCooldown;
+        boss.swipeCd = R.swipeCooldown / pace;
         events.push({ type: 'swipe', damage: R.swipeDamage });
+      } else if (boss.actCd <= 0 && R.acts.length) {
+        const id = pickAct(boss, dist);
+        // never start an act that would run into the next charge
+        if (id && boss.timer > ACTS[id].windup + 0.5) startAct(boss, id, world, events);
       }
       if (boss.timer <= 0) {
         boss.state = 'tracking';
-        boss.timer = R.trackTime;
+        boss.timer = R.trackTime * (1 - 0.15 * boss.phase);
         boss.lane = makeLane(boss, arena, false);
         events.push({ type: 'track' });
       }
@@ -194,6 +243,17 @@ export function updateBoss(boss, dt, world) {
       boss.timer -= dt;
       if (boss.timer <= 0) {
         const was = boss.state;
+        // last phase: a miss chains straight into a second, quicker charge
+        if (was === 'recovery' && boss.phase >= 2 && !boss.chained) {
+          boss.chained = true;
+          boss.state = 'tracking';
+          boss.timer = R.trackTime * 0.6;
+          boss.lane = makeLane(boss, arena, false);
+          events.push({ type: 'chain' });
+          events.push({ type: 'track' });
+          break;
+        }
+        boss.chained = false;
         boss.state = 'pursuit';
         boss.timer = R.pursuitTime;
         boss.lane = null;
@@ -206,6 +266,104 @@ export function updateBoss(boss, dt, world) {
       break;
   }
   return events;
+}
+
+function pickAct(boss, dist) {
+  const acts = boss.rules.acts.filter((id) => id !== 'roar' || boss.phase >= 1);
+  if (!acts.length) return null;
+  // the right tool for the range first: slam when you are close, hurl when you keep away
+  if (dist < 6 && acts.includes('slam') && boss.lastAct !== 'slam') return 'slam';
+  if (dist > 10 && acts.includes('hurl') && boss.lastAct !== 'hurl') return 'hurl';
+  let id = acts[boss.actIdx++ % acts.length];
+  if (id === boss.lastAct && acts.length > 1) id = acts[boss.actIdx++ % acts.length];
+  return id;
+}
+
+function clampPoint(p, arena, m = 1) {
+  return { x: Math.max(arena.minX + m, Math.min(arena.maxX - m, p.x)), z: Math.max(arena.minZ + m, Math.min(arena.maxZ - m, p.z)) };
+}
+
+function startAct(boss, id, world, events) {
+  const A = ACTS[id];
+  const { player, arena } = world;
+  const act = { id, t: A.windup };
+  if (id === 'hurl') {
+    // lead the target: aim at where you will be when it lands
+    const lead = (A.windup + A.flight) * A.lead * 0.5;
+    act.target = clampPoint({ x: player.x + (player.vx || 0) * lead, z: player.z + (player.vz || 0) * lead }, arena);
+  } else if (id === 'roots') {
+    const dx = player.x - boss.x;
+    const dz = player.z - boss.z;
+    const d = Math.hypot(dx, dz) || 1;
+    const px = -dz / d;
+    const pz = dx / d;
+    const spots = [
+      { x: player.x, z: player.z },
+      { x: player.x + px * A.spread, z: player.z + pz * A.spread },
+      { x: player.x - px * A.spread, z: player.z - pz * A.spread },
+    ];
+    if (boss.phase >= 1) spots.push({ x: player.x + (dx / d) * A.spread, z: player.z + (dz / d) * A.spread });
+    act.spots = spots.map((p) => clampPoint(p, arena));
+  }
+  boss.act = act;
+  boss.lastAct = id;
+  boss.actCd = boss.rules.actCooldown[Math.min(boss.phase, boss.rules.actCooldown.length - 1)];
+  boss.stats.acts += 1;
+  events.push({ type: 'windup', id, time: A.windup, target: act.target, spots: act.spots });
+}
+
+function stepAct(boss, dt, world, events) {
+  const act = boss.act;
+  const A = ACTS[act.id];
+  act.t -= dt;
+  if (act.t > 0) return;
+  boss.act = null;
+  switch (act.id) {
+    case 'slam':
+      events.push({ type: 'slam', x: boss.x, z: boss.z, rings: boss.phase >= 2 ? 2 : 1, speed: A.ringSpeed, max: A.ringMax, width: A.ringWidth, damage: A.damage });
+      break;
+    case 'hurl':
+      events.push({ type: 'hurl', from: { x: boss.x, z: boss.z }, to: act.target, flight: A.flight, radius: A.radius, damage: A.damage });
+      break;
+    case 'roots':
+      events.push({ type: 'roots', spots: act.spots, delay: A.delay, radius: A.radius, damage: A.damage });
+      break;
+    case 'roar':
+      events.push({ type: 'roar', count: A.base + A.perPhase * boss.phase });
+      break;
+    default:
+      break;
+  }
+}
+
+// Slam shockwave: a ring rolling out along the floor. It hits once, and only
+// if you are on the ground as its edge passes you, so a jump clears it.
+export function createRing(x, z, { speed, max, width, damage, delay = 0 }) {
+  return { x, z, r: 0, speed, max, width, damage, delay, done: false, hit: false };
+}
+
+// player: { x, z, airborne }. Returns true on the step it hits.
+export function stepRing(ring, dt, player) {
+  if (ring.done) return false;
+  if (ring.delay > 0) {
+    ring.delay -= dt;
+    return false;
+  }
+  const before = ring.r;
+  ring.r += ring.speed * dt;
+  if (ring.r >= ring.max) ring.done = true;
+  if (ring.hit || player.airborne) return false;
+  const d = Math.hypot(player.x - ring.x, player.z - ring.z);
+  const half = ring.width / 2;
+  if (d >= before - half && d <= ring.r + half) {
+    ring.hit = true;
+    return true;
+  }
+  return false;
+}
+
+export function inBlast(x, z, center, radius) {
+  return Math.hypot(x - center.x, z - center.z) <= radius;
 }
 
 function stepCharge(boss, dt, world, events) {
@@ -305,6 +463,7 @@ export function damageBoss(boss, amount, { weakPoint = false } = {}) {
   if (boss.hp <= 0) {
     boss.hp = 0;
     boss.state = 'dead';
+    boss.act = null;
     boss.lane = null;
     boss.hits = 0;
     return { damage, killed: true };

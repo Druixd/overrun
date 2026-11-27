@@ -3,3 +3,7 @@
 - Made Scrap Crate rolls fresh on every attempt instead of tied to the daily seed, and stopped the same gun coming up twice in a row.
 - Made wall-running easier to get and to trigger: Wallrunner is now rare instead of epic, the first 8 level-ups keep offering a missing movement card (Wallrunner twice as likely), and a wall at 45° ahead now starts a run. Added tests.
 - Added station markers for the Forge, Scrap Crate, toy lockers, tonics, nearby wall guns and the active altar. Each shows an icon, name and distance, dims behind walls, and the key stations stick to the screen edge. Added selection tests.
+- Gave both bosses telegraphed acts between charges: Saltback slams shockwave rings and hurls boulders, the Thornmother raises roots and spits seed pods. Added health phases with roars that summon bait, faster pacing and chained charges in the last phase.
+- Redesigned the boss arenas: the Evaporation Pan has a sunken floor with a salt terrace on each wall, and the Compost Pit is a trench between two tall galleries. The boss keeps to its floor and the decks are yours. Added tests for the acts, phases, rings and arena reachability.
+- Fixed the sight drifting off centre during an aimed spray: aimed recoil now moves the view, and the gun only shoves back and rolls slightly.
+- Added an SVG favicon: a blood-red reticle around a bone skull on a near-black tile, plus a matching browser theme colour.

@@ -927,7 +927,7 @@ export class Game {
     this.arenaSpawnT = 2.4;
     const b = this.bossFight.boss;
     const p = this.player;
-    const bounds = this.world.bounds;
+    const bounds = this.bossFight.arena;
     let nx = b.x - p.x;
     let nz = b.z - p.z;
     const len = Math.hypot(nx, nz) || 1;
@@ -940,8 +940,12 @@ export class Game {
       const x = Math.max(bounds.minX + 1, Math.min(bounds.maxX - 1, b.x + nx * back - nz * lat));
       const z = Math.max(bounds.minZ + 1, Math.min(bounds.maxZ - 1, b.z + nz * back + nx * lat));
       if (Math.hypot(x - p.x, z - p.z) < 6) continue;
-      this.horde.spawn('walker', { kind: 'ground', x, z }, { hp: zombieHealth(Math.max(this.round, 3), this.tier) * 0.8, speed: Math.min(2.6, walkerSpeed(this.round, this.spawnRng.next())), damage: 30 });
+      this.spawnArenaWalker(x, z);
     }
+  }
+
+  spawnArenaWalker(x, z) {
+    return this.horde.spawn('walker', { kind: 'ground', x, z }, { hp: zombieHealth(Math.max(this.round, 3), this.tier) * 0.8, speed: Math.min(2.6, walkerSpeed(this.round, this.spawnRng.next())), damage: 30 });
   }
 
   onBossKilled(fight) {

@@ -281,3 +281,29 @@ test('every map has a toy locker in its first room and another deeper in', () =>
     }), `${def.id} has a locker in the start room`);
   }
 });
+
+test('boss arenas: every deck is reachable on foot, and the boss floor is flat and stair-free', () => {
+  for (const def of Object.values(ARENAS)) {
+    const g = buildGrid(def);
+    const W = g.w;
+    const seen = new Set([def.start[1] * W + def.start[0]]);
+    const q = [def.start];
+    while (q.length) {
+      const [x, z] = q.shift();
+      const h = cellTop(g, x, z);
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx;
+        const nz = z + dz;
+        const i = nz * W + nx;
+        const t = cellTop(g, nx, nz);
+        if (seen.has(i) || t === Infinity || t - h > 0.9) continue;
+        seen.add(i);
+        q.push([nx, nz]);
+      }
+    }
+    assert.ok(def.decks.length >= 2, `${def.id} has decks`);
+    for (const p of def.platforms) for (let z = p.z; z < p.z + p.d; z++) for (let x = p.x; x < p.x + p.w; x++) assert.ok(seen.has(z * W + x), `${def.id} deck ${x},${z}`);
+    const b = def.bossBounds;
+    for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) assert.equal(g.heights[z * W + x], 0, `${def.id} boss floor ${x},${z}`);
+  }
+});

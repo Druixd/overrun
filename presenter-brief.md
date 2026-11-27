@@ -7,14 +7,14 @@ For you, before the interview. The writeup is the submission; this is how to tal
 A first-person, round-based zombie shooter at movement-shooter speed. It uses the genre's loop (rounds, points, wall guns, a random crate, perks, an upgrade station) with per-gun upgrade cards, between-round cards and a chain of maps linked by bosses, and adds two bigger ideas:
 
 1. **A legible horde director.** After each round it reads your strategy and names a counter, with the reason on screen, and pays you for adapting. Camp, and burrowers dig up behind you. Lean on one gun, and plated zombies resist it.
-2. **Boss bait.** The Q3 mechanic, playable. The boss charges down a telegraphed lane. Three zombies in that lane stop it and open its weak point.
+2. **Boss bait.** Saltback from the Q3 spec, playable. The boss charges down a telegraphed lane. Three zombies in that lane stop it and open its weak point.
 
 The day-1 hook is the **daily outbreak**: one seed per UTC day, today's result beside yesterday's, and unlocks that land in the first runs.
 
 ## Why these choices
 
 - **The genre's problem is repetition.** More random content doesn't fix that, because players still find the dominant strategy and repeat it. The director goes after the strategy itself, and it says what it's doing so it feels fair, not random.
-- **Boss bait links Q1 and Q3.** Under the camera, Overrun is a survivor-like (hordes, build picks, varied runs). Building the Q3 feature in Q1 lets them play the spec instead of reading it.
+- **Boss bait links Q1 and Q3.** Under the camera, Overrun is a survivor-like (hordes, build picks, varied runs). Building Q3's first boss in Q1 lets them play part of the spec instead of reading it.
 - **Rule-based, not an LLM, in the prototype.** Deterministic means testable, explainable on screen and fair on a shared daily seed. The LLM layer comes later as announcer lines and offline counter proposals that designers review.
 - **The daily over a long meta.** Lila asked for a day-1 hook, and a shared seed with yesterday's score beside today's is the smallest thing that creates "one more run tomorrow".
 
@@ -25,7 +25,7 @@ Serve it from GitHub Pages and have it open before the call. Turn the volume up:
 | Time | Do | Say |
 |---|---|---|
 | 0:00 | Title screen. Point at the daily panel. | "Every day has one seed: map order, a starting mutation, a featured card and two banned ones. Here's today next to yesterday, and the unlocks I'm working toward." |
-| 0:20 | Click **Boss practice · close-range build**. | "Normally you reach the boss after three rounds. This skips straight to it so you can see the Q3 mechanic." |
+| 0:20 | Click **Boss practice · close-range build**. | "Normally you reach the boss after three rounds. This skips straight to it so you can see the Q3 boss charge." |
 | 0:30 | Let Saltback track you. Point at the dashed lane and the edge arrow. | "Dashed lane: it's aiming at me. The arrow and the rising tone tell me even when it's behind me." |
 | 0:40 | At the clack, the lane turns striped. Sidestep with zombies between you and the boss. | "Locked. Now I step out and leave the horde in the lane." |
 | 0:45 | It smashes through three zombies and stops. | "Three impacts: hit-stop, the plates open, OPENING. Now the core takes triple damage." Shotgun the core. |

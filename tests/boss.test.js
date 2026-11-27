@@ -251,3 +251,64 @@ test('a live lure steals the boss\'s tracking: the lane lines up on the lure, no
   assert.equal(b.focus, 'player');
   assert.ok(Math.abs(b.facing) < 0.05, 'back on the player');
 });
+
+import { ACTS, phaseFor, createRing, stepRing } from '../src/logic/boss.js';
+
+test('between charges the boss winds up an act you can read, then uses it', () => {
+  const { boss, world } = setup();
+  world.player = { x: 14, z: 20, r: 0.4 }; // close, but outside the swipe range
+  boss.swipeCd = 99;
+  const events = run(boss, 2.2, world);
+  const wind = events.find((e) => e.type === 'windup');
+  assert.ok(wind, 'an act started');
+  assert.equal(wind.id, 'slam', 'close in, Saltback slams');
+  const slam = events.find((e) => e.type === 'slam');
+  assert.ok(slam, 'and the slam landed after its wind-up');
+  assert.equal(slam.rings, 1);
+});
+
+test('far away, the boss hurls at where you are heading', () => {
+  const { boss, world } = setup();
+  world.player = { x: 30, z: 20, r: 0.4, vx: 0, vz: 4 };
+  const events = run(boss, 1.2, world);
+  const wind = events.find((e) => e.type === 'windup');
+  assert.equal(wind.id, 'hurl');
+  assert.ok(wind.target.z > 20.5, 'leads a moving target');
+});
+
+test('Thornmother raises roots under you and beside you', () => {
+  const { boss, world } = setup('thornmother');
+  world.player = { x: 20, z: 20, r: 0.4 };
+  const events = run(boss, 1.8, world);
+  const roots = events.find((e) => e.type === 'roots');
+  assert.ok(roots);
+  assert.equal(roots.spots.length, 3);
+  assert.ok(roots.spots.some((s) => s.x === 20 && s.z === 20), 'one spot is where you stood');
+});
+
+test('phases: a third of health gone makes it roar for adds; the last third chains charges', () => {
+  const { boss, world } = setup();
+  assert.equal(phaseFor(boss), 0);
+  boss.hp = boss.maxHp * 0.6;
+  let events = run(boss, ACTS.roar.windup + 0.1, world);
+  assert.ok(events.some((e) => e.type === 'phase' && e.phase === 1));
+  assert.equal(events.find((e) => e.type === 'roar').count, ACTS.roar.base + ACTS.roar.perPhase);
+  boss.hp = boss.maxHp * 0.3;
+  run(boss, ACTS.roar.windup + 0.1, world);
+  assert.equal(boss.phase, 2);
+  toCharge(boss, world, AWAY);
+  events = run(boss, 3, world);
+  assert.ok(events.some((e) => e.type === 'miss'));
+  assert.ok(events.some((e) => e.type === 'chain'), 'the miss chains into a second charge');
+});
+
+test('slam rings hit you on the ground once, and a jump clears them', () => {
+  const ring = createRing(0, 0, { speed: 10, max: 16, width: 0.9, damage: 30 });
+  let hits = 0;
+  for (let t = 0; t < 2; t += 1 / 60) if (stepRing(ring, 1 / 60, { x: 5, z: 0, airborne: false })) hits++;
+  assert.equal(hits, 1);
+  const r2 = createRing(0, 0, { speed: 10, max: 16, width: 0.9, damage: 30 });
+  hits = 0;
+  for (let t = 0; t < 2; t += 1 / 60) if (stepRing(r2, 1 / 60, { x: 5, z: 0, airborne: t > 0.35 && t < 0.7 })) hits++;
+  assert.equal(hits, 0, 'airborne as the edge passes');
+});

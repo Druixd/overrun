@@ -32,6 +32,7 @@ Nothing appears from nowhere. Windows rattle, then boards are torn off one by on
 
 - Big Shoulders Display for numbers, headings, prompts and toasts. IBM Plex Mono for small HUD text and stat sheets.
 - Bone `#e8e2c8` on near-black. Blood red `#d42a1f` for the round and danger, gold `#ffd24f` for rewards and the boss opening, green `#6dff8a` and red `#ff7a6a` for stat deltas, cyan for shock, orange for fire, purple for unlocks, events and the daily mutation.
+- Favicon (`favicon.svg`): a blood-red reticle ring and ticks closing on a bone skull, on a near-black rounded tile, so it reads on light and dark tab bars down to 16 px. The browser theme colour matches the tile (`#121014`).
 
 ## HUD
 
@@ -51,7 +52,7 @@ Gloved arms hold every gun, rendered in a separate pass with their own lights an
 
 ## Aiming and recoil
 
-- Aiming down sights puts the sight's centre exactly on the screen centre, hides the crosshair, narrows the field of view a little and cuts sway by 70%.
+- Aiming down sights puts the sight's centre exactly on the screen centre, hides the crosshair, narrows the field of view a little and cuts sway by 70%. The sight stays on centre while you fire: aimed recoil moves the view, not the gun. The gun only shoves back (65% of its hip kick) and rolls slightly, and its tilt is cut by 92%.
 - Red-dot sights are hollow housings with a clear tinted pane and a glowing dot. Iron sights line the front post or bead up with the rear notch; the Ram and the Hailstorm use a ghost ring. The Longreach and the Anvil switch to a full-screen scope (black surround, crosshair, red dot, about 3× zoom) and hide the gun.
 - Recoil moves your aim. Every shot lifts the view and pushes it sideways, so bullets go where the recoil takes the crosshair, and a spray has to be pulled down with the mouse. Each gun has its own pattern:
   - a vertical climb per shot that can grow over a spray
@@ -97,6 +98,13 @@ A siren and a falling whistle, a green edge arrow, a crate on a parachute under 
 - Impacts: three notches above the boss (hollow → filled squares).
 - Stagger: hit-stop, camera punch, the boss crumples, plates swing open, the core pulses gold, "OPENING" with a draining timer.
 - Tracking and locked differ by pattern (dashed vs striped), not only colour.
+- Acts each have their own pose, sound and floor marker. A marker is a pulsing ring that fills in as the hit comes, so the time left reads from its shape as well as its colour.
+  - Slam: both arms overhead, a red ring around the boss, "JUMP". The slam drops the body, kicks up debris and sends out a glowing orange ring with a low wall of light, so it reads as something to jump.
+  - Hurl: one arm cocked back, and an orange ring (purple for the Thornmother) at the landing spot. A tumbling boulder or seed pod arcs over and bursts.
+  - Roots: arms up, a rumble, and purple rings under and beside you. Thorny roots spike up and sink back.
+  - Roar: the boss rears back with a long roar, screen shake and "ROAR". Walkers dig up around it.
+- New phase: a red banner ("Saltback enraged") with one line on what changed, and the boss's hide brightens. A chained charge shows "AGAIN".
+- Arenas: the boss floor stays clear. Decks follow the deck language (concrete salt terraces in the Pan, grated galleries in the Pit) with the usual step and drop edges.
 
 ## Combat toys
 

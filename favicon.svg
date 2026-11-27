@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Overrun: a blood-red reticle closing on a bone skull, on the game's near-black -->
+  <rect width="64" height="64" rx="14" fill="#121014"/>
+  <circle cx="32" cy="32" r="21" fill="none" stroke="#d42a1f" stroke-width="5"/>
+  <path d="M32 4v12M32 48v12M4 32h12M48 32h12" stroke="#d42a1f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M32 19c-7.2 0-12 4.9-12 11.2 0 3.9 1.9 6.4 4.4 7.9V43h15.2v-4.9c2.5-1.5 4.4-4 4.4-7.9C44 23.9 39.2 19 32 19z" fill="#e8e2c8"/>
+  <circle cx="27.3" cy="30.6" r="3.3" fill="#121014"/>
+  <circle cx="36.7" cy="30.6" r="3.3" fill="#121014"/>
+  <path d="M32 34.2l-1.8 3.2h3.6z" fill="#121014"/>
+  <path d="M29.3 39.5V43M34.7 39.5V43" stroke="#121014" stroke-width="1.6"/>
+</svg>

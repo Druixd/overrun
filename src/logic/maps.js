@@ -325,7 +325,13 @@ export function buildRunMap(id, geometrySeed, visit = 0) {
   return def;
 }
 
-function arena(id, name, palette) {
+// Boss arenas. Each has its own shape, built around how its boss fights:
+// the floor is the boss's; raised decks are yours. Decks keep you out of the
+// charge and the slam rings, but hurled rocks still reach them, and the roar
+// sends walkers up the stairs, so you can't stay up there for good.
+// bossBounds (cells, inclusive) keeps the boss on its floor and off the stairs.
+function arena(id, name, palette, shape) {
+  const decks = shape.decks;
   return {
     id,
     name,
@@ -334,12 +340,13 @@ function arena(id, name, palette) {
     palette,
     rooms: [{ id: 'arena', name, x: 1, z: 1, w: 24, d: 24 }],
     doors: [],
-    platforms: [],
+    decks,
+    platforms: decks.flatMap(({ stairs, ...top }) => [top, ...stairs.flat()]),
     cover: [],
     landmarks: [],
-    pads: [[3, 3], [22, 3], [3, 22], [22, 22]],
+    pads: shape.pads,
     vents: [],
-    windows: [[0, 6], [0, 18], [25, 6], [25, 18], [6, 0], [18, 0]],
+    windows: shape.windows,
     grates: [],
     gunSlots: [],
     perkSlots: [],
@@ -348,14 +355,39 @@ function arena(id, name, palette) {
     lockerSlots: [],
     altar: null,
     start: [12, 20],
-    bossStart: [12, 6],
+    bossStart: [12, 7],
+    bossBounds: shape.bossBounds,
     startRoom: 'arena',
   };
 }
 
 export const ARENAS = {
-  pan: arena('pan', 'The Evaporation Pan', { floor: '#47423c', wall: '#655d54', cover: '#655d54', fog: '#160b09', keyA: '#ff3b2e', keyB: '#ffb02e', keyC: '#ff3b2e', keyD: '#ffb02e' }),
-  pit: arena('pit', 'The Compost Pit', { floor: '#2b2720', wall: '#463b2d', cover: '#463b2d', fog: '#0d0912', keyA: '#b04cff', keyB: '#5dff9c', keyC: '#b04cff', keyD: '#5dff9c' }),
+  // Saltback's pan: a sunken floor with a low salt terrace in the middle of
+  // each wall and open corners with jump pads. The windows feed the corners,
+  // so fresh bait walks out into the open floor.
+  pan: arena('pan', 'The Evaporation Pan', { floor: '#47423c', wall: '#655d54', cover: '#655d54', fog: '#160b09', keyA: '#ff3b2e', keyB: '#ffb02e', keyC: '#ff3b2e', keyD: '#ffb02e' }, {
+    decks: [
+      deck('ledge', 1, 9, 3, 8, 2, [['east', 1], ['east', 5]]),
+      deck('ledge', 22, 9, 3, 8, 2, [['west', 1], ['west', 5]]),
+      deck('ledge', 9, 1, 8, 3, 2, [['south', 1], ['south', 5]]),
+      deck('ledge', 9, 22, 8, 3, 2, [['north', 0], ['north', 6]]),
+    ],
+    pads: [[3, 3], [22, 3], [3, 22], [22, 22]],
+    windows: [[0, 5], [0, 20], [25, 5], [25, 20], [5, 0], [20, 0]],
+    bossBounds: { x0: 5, z0: 5, x1: 20, z1: 20 },
+  }),
+  // The Thornmother's pit: a long trench between two tall galleries. Her
+  // charge reaches further, so the trench gives it room; the galleries look
+  // down on her lanes, and pads on the trench floor get you back up.
+  pit: arena('pit', 'The Compost Pit', { floor: '#2b2720', wall: '#463b2d', cover: '#463b2d', fog: '#0d0912', keyA: '#b04cff', keyB: '#5dff9c', keyC: '#b04cff', keyD: '#5dff9c' }, {
+    decks: [
+      deck('balcony', 1, 1, 4, 24, 3, [['east', 4], ['east', 18]]),
+      deck('balcony', 21, 1, 4, 24, 3, [['west', 4], ['west', 18]]),
+    ],
+    pads: [[8, 3], [17, 3], [8, 23], [17, 23]],
+    windows: [[7, 0], [12, 0], [18, 0], [7, 25], [12, 25], [18, 25]],
+    bossBounds: { x0: 7, z0: 2, x1: 18, z1: 23 },
+  }),
 };
 
 export function buildGrid(def) {

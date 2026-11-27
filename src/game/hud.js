@@ -347,7 +347,7 @@ export class Hud {
 
   bossCue(kind) {
     const el = $('bossCue');
-    const text = { track: 'CHARGE', lock: 'LOCKED · MOVE', charge: 'CHARGE', stagger: 'STAGGERED' }[kind];
+    const text = { track: 'CHARGE', lock: 'LOCKED · MOVE', charge: 'CHARGE', stagger: 'STAGGERED', slam: 'JUMP', roar: 'ROAR', chain: 'AGAIN' }[kind];
     if (!text) {
       el.className = '';
       return;
