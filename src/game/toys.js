@@ -678,26 +678,79 @@ export class Toys {
     const g = this.game;
     const S = shared();
     const mesh = new THREE.Group();
+    const armour = new THREE.MeshStandardMaterial({ color: 0x3a4a5a, metalness: 0.5, roughness: 0.45, emissive: 0x000000 });
+    const olive = new THREE.MeshStandardMaterial({ color: 0x4e5a2c, metalness: 0.2, roughness: 0.7 });
+    const stripe = new THREE.MeshBasicMaterial({ color: 0x6ad0ff });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc9963a, metalness: 0.8, roughness: 0.35 });
+    const between = (a, b, r0, r1, mat) => {
+      const dir = new THREE.Vector3().subVectors(b, a);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, dir.length(), 6), mat);
+      m.position.copy(a).add(b).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      return m;
+    };
+    // tripod: three splayed legs from a hub under the post, each with a foot pad
+    const hub = new THREE.Vector3(0, 0.62, 0);
     for (let k = 0; k < 3; k++) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.05, 5), S.metal);
-      const a = (k / 3) * Math.PI * 2;
-      leg.position.set(Math.cos(a) * 0.28, 0.48, Math.sin(a) * 0.28);
-      leg.rotation.set(Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5);
-      mesh.add(leg);
+      const a = (k / 3) * Math.PI * 2 + Math.PI / 6;
+      const foot = new THREE.Vector3(Math.cos(a) * 0.55, 0.03, Math.sin(a) * 0.55);
+      const hip = new THREE.Vector3(Math.cos(a) * 0.07, 0.6, Math.sin(a) * 0.07);
+      mesh.add(between(hip, foot, 0.028, 0.022, S.metal));
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.03, 8), S.dark);
+      pad.position.copy(foot).setY(0.015);
+      mesh.add(pad);
+      // a brace from mid-leg back to the post keeps it from looking spindly
+      const mid = hip.clone().lerp(foot, 0.45);
+      mesh.add(between(mid, new THREE.Vector3(0, 0.34, 0), 0.012, 0.012, S.dark));
     }
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 10), armour);
+    collar.position.copy(hub);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.4, 8), S.metal);
+    post.position.y = 0.84;
+    mesh.add(collar, post);
+    // head: turns on the post (yaw) and slumps forward when dry
     const head = new THREE.Group();
     head.position.y = 1.05;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.5), new THREE.MeshStandardMaterial({ color: 0x3a4a5a, metalness: 0.5, roughness: 0.5, emissive: 0x000000 }));
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.6, 6), S.dark);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, 0.03, -0.5);
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.24), new THREE.MeshLambertMaterial({ color: 0x4e5a2c }));
-    box.position.set(0.25, -0.04, 0.05);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 12), S.dark);
+    ring.position.y = -0.1;
+    const yokeL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.18, 0.12), armour);
+    yokeL.position.set(-0.2, -0.03, 0);
+    const yokeR = yokeL.clone();
+    yokeR.position.x = 0.2;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.5), armour);
+    body.position.y = 0.02;
+    const cowl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.4), armour);
+    cowl.position.set(0, 0.16, 0.02);
+    const shield = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.025), armour);
+    shield.position.set(0, 0.04, -0.27);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.345, 0.025, 0.2), stripe);
+    band.position.set(0, 0.06, 0.1);
+    // barrel: a vented shroud, the bore and a flash hider at the tip
+    const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.42, 8), S.dark);
+    shroud.rotation.x = Math.PI / 2;
+    shroud.position.set(0, 0.02, -0.48);
+    const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.22, 6), S.metal);
+    bore.rotation.x = Math.PI / 2;
+    bore.position.set(0, 0.02, -0.78);
+    const hider = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.08, 6), S.dark);
+    hider.rotation.x = Math.PI / 2;
+    hider.position.set(0, 0.02, -0.9);
+    // ammo can on the side, with a brass belt feeding into the receiver
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.26), olive);
+    box.position.set(0.29, -0.05, 0.05);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.08), brass);
+    belt.position.set(0.2, 0.07, 0.02);
+    belt.rotation.z = 0.5;
+    // sensor: a dark lens with the status light inside
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 10), S.dark);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(0, 0.16, -0.21);
     const eye = new THREE.Mesh(S.led, new THREE.MeshBasicMaterial({ color: 0x6ad0ff }));
-    eye.position.set(0, 0.1, -0.26);
+    eye.position.set(0, 0.16, -0.235);
     const muzzle = glowSprite(0xffe0a0, 0.7, 0);
-    muzzle.position.set(0, 0.03, -0.85);
-    head.add(body, barrel, box, eye, muzzle);
+    muzzle.position.set(0, 0.02, -1.0);
+    head.add(ring, yokeL, yokeR, body, cowl, shield, band, shroud, bore, hider, box, belt, lens, eye, muzzle);
+    head.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     mesh.add(head);
     const halo = glowSprite(0x6ad0ff, 1.6, 0.35);
     halo.position.y = 1.1;
@@ -751,7 +804,7 @@ export class Toys {
         const from = new THREE.Vector3(t.x, t.y + 1.08, t.z);
         const to = new THREE.Vector3(z.x, z.y + 1.1, z.z);
         const dir = to.clone().sub(from).normalize();
-        from.addScaledVector(dir, 0.85);
+        from.addScaledVector(dir, 0.95);
         for (let s = 0; s < shots && z.state === 'walk'; s++) {
           g.horde.damage(z, toyDamage(d.damage, g.round), { weapon: 'turret', part: 'body', point: to.clone(), dir: { x: dir.x, z: dir.z }, knockback: 0.3 });
         }

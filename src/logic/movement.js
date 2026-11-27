@@ -179,7 +179,7 @@ export function stepMover(m, input, dt, grid, P = MOVE) {
       m.vz = tz * dir * runSpeed;
       m.vy -= P.gravity * P.wallRunGravity * dt;
       m.vy = Math.max(m.vy, -2.5);
-      const still = isWallAt(grid, m.x - w.nx * (r + 0.35), m.z - w.nz * (r + 0.35));
+      const still = isWallAt(grid, m.x - w.nx * (r + 0.45), m.z - w.nz * (r + 0.45));
       if (m.jumpBuf > 0) {
         m.jumpBuf = 0;
         m.vx += w.nx * P.wallJumpOut;
@@ -218,18 +218,39 @@ export function stepMover(m, input, dt, grid, P = MOVE) {
       m.vy -= P.gravity * dt;
 
       // start a wall-run when skimming a wall at speed
-      if (P.wallRunOn && m.wallCd <= 0 && sp >= P.wallRunMin && m.vy < 4 && m.airTime > 0.08) {
+      // Probes go straight out to each side and at 45° forward, so meeting a
+      // wall at an angle catches too; the run then snaps to the wall's real face.
+      if (P.wallRunOn && m.wallCd <= 0 && sp >= P.wallRunMin && m.vy < 5.5 && m.airTime > 0.06) {
         const ux = m.vx / sp;
         const uz = m.vz / sp;
-        for (const side of [-1, 1]) {
+        const reach = r + 0.45;
+        const cx = Math.floor(m.x / CELL);
+        const cz = Math.floor(m.z / CELL);
+        found: for (const side of [-1, 1]) {
           const px = -uz * side;
           const pz = ux * side;
-          if (isWallAt(grid, m.x + px * (r + 0.35), m.z + pz * (r + 0.35))) {
-            m.wallRun = { nx: -px, nz: -pz, side, t: 0 };
+          for (const k of [0, 0.7071]) {
+            const dx = px * (k ? 0.7071 : 1) + ux * k;
+            const dz = pz * (k ? 0.7071 : 1) + uz * k;
+            const hx = m.x + dx * reach;
+            const hz = m.z + dz * reach;
+            if (!isWallAt(grid, hx, hz)) continue;
+            // the face we hit: whichever axis the probe crossed into the wall cell
+            const wx = Math.floor(hx / CELL) - cx;
+            const wz = Math.floor(hz / CELL) - cz;
+            let nx = 0;
+            let nz = 0;
+            if (wx && (!wz || Math.abs(dx) >= Math.abs(dz))) nx = -Math.sign(wx);
+            else if (wz) nz = -Math.sign(wz);
+            else continue;
+            // a wall dead ahead is for mantling, not running
+            if (Math.abs(ux * nx + uz * nz) > 0.8) continue;
+            if (!isWallAt(grid, m.x - nx * reach, m.z - nz * reach)) continue;
+            m.wallRun = { nx, nz, side, t: 0 };
             m.vy = Math.max(m.vy, 1.2);
             m.airJumps = 1;
             ev.push('wallRun');
-            break;
+            break found;
           }
         }
       }

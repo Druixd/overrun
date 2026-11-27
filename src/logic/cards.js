@@ -102,7 +102,7 @@ export const LEVEL_CARDS = {
   secondleap: { id: 'secondleap', name: 'Second Leap', rarity: 'rare', move: true, text: 'Jump again in mid-air', mods: { doubleJump: 1 }, max: 1 },
   climber: { id: 'climber', name: 'Climber', rarity: 'common', move: true, text: 'Mantle onto ledges up to head height', mods: { mantle: 1 }, max: 1 },
   aircontrol: { id: 'aircontrol', name: 'Air Control', rarity: 'rare', move: true, text: 'Strafe in the air to gain speed; bunny hops keep momentum', mods: { airControl: 1 }, max: 1 },
-  wallrunner: { id: 'wallrunner', name: 'Wallrunner', rarity: 'epic', move: true, text: 'Run along walls at speed and kick off them', mods: { wallRun: 1 }, max: 1 },
+  wallrunner: { id: 'wallrunner', name: 'Wallrunner', rarity: 'rare', move: true, text: 'Run along walls at speed and kick off them', mods: { wallRun: 1 }, max: 1 },
 };
 
 // Cards the daily outbreak can ban or feature: never unlockables.
@@ -152,15 +152,19 @@ export function aggregateBuild(owned) {
 
 export const MOVE_CARD_IDS = Object.values(LEVEL_CARDS).filter((c) => c.move).map((c) => c.id);
 
-// Early level-ups always offer one movement card until you own one, so the
-// movement kit opens up in the first minutes of a run.
+// The first MOVE_OFFER_LEVELS level-ups always offer a movement card you don't
+// own yet, so the whole movement kit opens up in the first rounds of a run.
+// Wallrunner is the showiest one, so it is twice as likely to be the one offered.
+export const MOVE_OFFER_LEVELS = 8;
 export function ensureMovementOffer(rng, cards, owned, level) {
-  if (level > 4 || MOVE_CARD_IDS.some((id) => owned[id])) return cards;
-  if (cards.some((c) => c.move)) return cards;
+  if (level > MOVE_OFFER_LEVELS) return cards;
+  if (cards.some((c) => c.move && !owned[c.id])) return cards;
   const pool = MOVE_CARD_IDS.filter((id) => !owned[id]).map((id) => LEVEL_CARDS[id]);
   if (!pool.length || !cards.length) return cards;
   const out = cards.slice();
-  out[out.length - 1] = rng.pick(pool);
+  const pick = rng.weighted(pool, (c) => (c.id === 'wallrunner' ? 2 : 1));
+  if (out.some((c) => c.id === pick.id)) return cards;
+  out[out.length - 1] = pick;
   return out;
 }
 

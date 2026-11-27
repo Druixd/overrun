@@ -175,7 +175,9 @@ export class Game {
     this.spawnRng = createRng(o.spawnSeed);
     this.eventRng = createRng(hashString('events:' + o.seed));
     this.forgeRng = createRng(hashString('forge:' + o.seed));
-    this.crateRng = createRng(hashString('crate:' + o.seed));
+    // The crate is the one place a run should feel lucky: it is NOT part of the
+    // daily seed, so each attempt rolls fresh guns (layout, spawns and cards stay seeded).
+    this.crateRng = createRng(hashString('crate:' + o.seed + ':' + Math.random()));
     this.timers = [];
     this.resetRunState();
     this.toys.reset(createRng(hashString('toys:' + o.seed)));
@@ -807,7 +809,10 @@ export class Game {
     const pool = cratePool(this.unlocks, this.player.guns.map((g) => g.id));
     c.pool = pool.length ? pool : ['wasp'];
     c.moves = w.crate.slots.length > 1 && c.uses >= 4 && this.crateRng.chance(0.3);
-    c.gun = this.crateRng.pick(c.pool);
+    // never the same gun twice in a row
+    const fresh = c.pool.filter((id) => id !== c.last);
+    c.gun = this.crateRng.pick(fresh.length ? fresh : c.pool);
+    c.last = c.gun;
     this.sfx.rumble({ x: w.crate.x, z: w.crate.z });
   }
 

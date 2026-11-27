@@ -99,6 +99,17 @@ test('wall-running slows the fall, and a wall-jump kicks you off the wall', () =
   assert.ok(m.vx > 4, 'pushed east, away from the west wall');
 });
 
+test('jumping at a wall at an angle still catches a wall-run along its face', () => {
+  // start 1.6 m off the west wall, heading north-west at about 35° to it
+  const m = createMover(CELL + 1.6, 50, 0);
+  const yaw = 0.6; // turned toward -x (west)
+  run(m, 0.6, { fwd: 1, sprint: true, yaw });
+  run(m, DT, { fwd: 1, sprint: true, jump: true, yaw });
+  const evs = run(m, 0.4, { fwd: 1, yaw });
+  assert.ok(evs.includes('wallRun'), 'started a wall-run');
+  assert.ok(m.wallRun && m.wallRun.nx === 1 && m.wallRun.nz === 0, 'snapped to the west wall face');
+});
+
 test('stairs are walkable and the ledge above can be mantled', () => {
   // stair column x=19 (0.8 m), ledge x=20..25 (1.6 m). Walk east (yaw -PI/2 looks +x).
   const m = createMover(16 * CELL, 4 * CELL + 1);

@@ -8,6 +8,7 @@ import { CELL, COVER, WALL_H, cellType, cellTop } from '../logic/maps.js';
 import { WEAPONS } from '../logic/weapons.js';
 import { burnFrom } from '../logic/cards.js';
 import { oneShotDamage, flankDir, dodgeVector } from '../logic/toys.js';
+import { createStraggler, stepStraggler } from '../logic/straggler.js';
 
 const R = 0.42;
 const tmp = new THREE.Vector3();
@@ -90,6 +91,7 @@ export class Horde {
       armsLost: 0, screamed: false, radius: big ? 0.75 : R, stompT: 0,
       // canLeap: hops up ledges to reach you. Leapers always can; others by chance.
       canLeap: type === 'leaper' || leap, leapPrep: 0, stuckT: 0, lastX: entry.x, lastZ: entry.z, flowT: 0,
+      straggler: createStraggler(),
       // Scatter: which flank this one takes
       side: this.nextId % 2 ? 1 : -1,
     };
@@ -518,6 +520,13 @@ export class Horde {
       z.lastX = z.x;
       z.lastZ = z.z;
 
+      // straggler: no progress toward you for a while, so it re-enters near you
+      const seen = dist < 30 && lineOfSight(grid, z.x, z.z, p.x, p.z);
+      if (stepStraggler(z.straggler, dist, dt, { seen, busy: !!tgt || attacking }) && this.relocate(z)) {
+        changed = true;
+        continue;
+      }
+
       this.placeRoot(z, Math.atan2(dir.x, dir.z), dt);
       this.animate(z, dt, speed / Math.max(0.5, z.speed));
 
@@ -597,6 +606,32 @@ export class Horde {
       }
     }
     this.rebuildHitList();
+  }
+
+  // Send a lost zombie back through the ground somewhere near the player,
+  // out of their view. Keeps its health, burn and wounds.
+  relocate(z) {
+    const e = this.game.groundEntry(8, 18);
+    if (!e) return false;
+    z.entry = e;
+    z.x = e.x;
+    z.z = e.z;
+    z.y = 0;
+    z.lastX = e.x;
+    z.lastZ = e.z;
+    z.knock.x = 0;
+    z.knock.z = 0;
+    z.leaping = false;
+    z.leapPrep = 0;
+    z.attackT = 0;
+    z.stuckT = 0;
+    z.flowT = 0;
+    z.state = 'telegraph';
+    z.t = 0.5;
+    z.rig.root.visible = false;
+    z.rig.root.position.set(e.x, 0, e.z);
+    this.telegraph(z);
+    return true;
   }
 
   // returns true when the zombie finished entering

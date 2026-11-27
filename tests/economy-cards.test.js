@@ -145,7 +145,7 @@ test('every card has a name and readable text', () => {
 
 import { ensureMovementOffer, movementFlags, MOVE_CARD_IDS } from '../src/logic/cards.js';
 
-test('movement abilities are cards, and early picks always offer one until you own one', () => {
+test('movement abilities are cards, and early picks keep offering one you lack', () => {
   assert.deepEqual([...MOVE_CARD_IDS].sort(), ['aircontrol', 'climber', 'secondleap', 'wallrunner']);
   for (let i = 0; i < 100; i++) {
     const rng = createRng(hashString('mv' + i));
@@ -155,7 +155,11 @@ test('movement abilities are cards, and early picks always offer one until you o
   }
   const rng = createRng(1);
   const plain = drawLevelCards(rng, {});
-  assert.deepEqual(ensureMovementOffer(rng, plain, { climber: 1 }, 2), plain, 'not forced once you own one');
+  const some = ensureMovementOffer(rng, drawLevelCards(rng, { owned: { climber: 1 } }), { climber: 1 }, 6);
+  assert.ok(some.some((c) => c.move && c.id !== 'climber'), 'still offered while the kit is incomplete');
+  const all = { climber: 1, secondleap: 1, aircontrol: 1, wallrunner: 1 };
+  assert.deepEqual(ensureMovementOffer(rng, plain, all, 2), plain, 'not forced once you own the kit');
+  assert.deepEqual(ensureMovementOffer(rng, plain, {}, 9), plain, 'not forced after the early levels');
   assert.deepEqual(movementFlags(aggregateBuild({})), { doubleJumpOn: false, mantleOn: false, airControlOn: false, wallRunOn: false });
   assert.equal(movementFlags(aggregateBuild({ secondleap: 1 })).doubleJumpOn, true);
 });

@@ -6,6 +6,8 @@ import { GUN_CARDS, ELEMENT_CARDS } from '../logic/cards.js';
 import { COUNTERS } from '../logic/director.js';
 import { EVENTS } from '../logic/events.js';
 import { icon } from './icons.js';
+import { pickMarkers } from '../logic/markers.js';
+import { lineOfSight } from '../logic/nav.js';
 
 const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -93,7 +95,83 @@ export class Hud {
     return !this.overlay.hidden;
   }
 
+  // Station markers: choose 5x a second (with a wall check), place every frame.
+  markers(game) {
+    const box = $('markers');
+    const on = game.phase === 'play' && !game.bossFight && !this.overlayOpen && game.markersOn !== false;
+    if (!on) {
+      if (box.childElementCount) box.replaceChildren();
+      this.mkPick = null;
+      return;
+    }
+    const p = game.player;
+    const w = game.world;
+    this.mkT = (this.mkT || 0) - 1;
+    if (!this.mkPick || this.mkT <= 0 || this.mkWorld !== w) {
+      this.mkT = 12;
+      this.mkWorld = w;
+      const items = [];
+      if (w.station) items.push({ id: 'forge', kind: 'forge', key: true, x: w.station.x, z: w.station.z, y: w.station.y + 2.3, icon: 'hammer', name: 'Forge', color: '#ff9a3c' });
+      if (w.crate?.mesh && game.crateState?.state === 'idle') items.push({ id: 'crate', kind: 'crate', key: true, x: w.crate.x, z: w.crate.z, y: (w.crate.y || 0) + 1.8, icon: 'crate', name: 'Scrap Crate', color: '#b77cff' });
+      if (w.altar?.active) items.push({ id: 'altar', kind: 'altar', key: true, x: w.altar.x, z: w.altar.z, y: 3.2, icon: 'altar', name: 'Altar', color: '#ff4a3a' });
+      w.lockers.forEach((l, i) => items.push({ id: 'lk' + i, kind: 'locker', x: l.x, z: l.z, y: 2.4, icon: 'frag', name: 'Toy locker', color: '#c8d06a' }));
+      w.perks.forEach((k, i) => items.push({ id: 'pk' + i, kind: 'tonic', group: 'tonic:' + k.perk, x: k.x, z: k.z, y: 2.5, icon: 'tonic', name: PERKS[k.perk].name.replace(' Tonic', ''), color: PERKS[k.perk].color }));
+      w.gunWalls.forEach((g, i) => items.push({ id: 'gw' + i, kind: 'gun', x: g.x, z: g.z, y: 2.4, icon: 'gun', name: WEAPONS[g.gun].name, color: '#ffd9a0' }));
+      this.mkPick = pickMarkers(items, p.x, p.z).map((m) => ({ ...m, seen: lineOfSight(w.grid, p.x, p.z, m.x, m.z) }));
+      this.mkEls = this.mkEls || new Map();
+      const keep = new Set(this.mkPick.map((m) => m.id));
+      for (const [id, el] of this.mkEls) if (!keep.has(id)) { el.remove(); this.mkEls.delete(id); }
+      for (const m of this.mkPick) {
+        let el = this.mkEls.get(m.id);
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'mk';
+          el.innerHTML = `<span class="mi">${icon(m.icon)}</span><span class="mn">${esc(m.name)}</span><span class="md"></span>`;
+          el.style.setProperty('--mk', m.color);
+          box.appendChild(el);
+          this.mkEls.set(m.id, el);
+        }
+        el.classList.toggle('hidden-los', !m.seen);
+        el.classList.toggle('far', m.d > 22 && !m.key);
+        el.querySelector('.md').textContent = `${Math.round(m.d)} m`;
+      }
+    }
+    const cam = game.camera;
+    const W = box.clientWidth;
+    const H = box.clientHeight;
+    const v = this.mkV || (this.mkV = { x: 0, y: 0, z: 0 });
+    const e = cam.matrixWorldInverse.elements;
+    const pr = cam.projectionMatrix.elements;
+    for (const m of this.mkPick) {
+      const el = this.mkEls.get(m.id);
+      // world → view → clip, without allocating
+      const vx = e[0] * m.x + e[4] * m.y + e[8] * m.z + e[12];
+      const vy = e[1] * m.x + e[5] * m.y + e[9] * m.z + e[13];
+      const vz = e[2] * m.x + e[6] * m.y + e[10] * m.z + e[14];
+      const behind = vz > -0.1;
+      const cw = -vz || 1e-3;
+      v.x = (pr[0] * vx + pr[8] * vz) / cw;
+      v.y = (pr[5] * vy + pr[9] * vz) / cw;
+      let sx = (v.x * 0.5 + 0.5) * W;
+      let sy = (-v.y * 0.5 + 0.5) * H;
+      const off = behind || sx < 0 || sx > W || sy < 0 || sy > H;
+      if (off && !m.key) { el.style.display = 'none'; continue; }
+      el.style.display = '';
+      el.classList.toggle('edge', off);
+      if (off) {
+        // key stations stick to the screen edge, pointing the way
+        const ang = Math.atan2(vx, behind ? -Math.abs(vy) - 1 : vy);
+        sx = W / 2 + Math.sin(ang) * W * 0.46;
+        sy = H / 2 - Math.cos(ang) * H * 0.42;
+        sx = Math.min(W - 30, Math.max(30, sx));
+        sy = Math.min(H - 60, Math.max(60, sy));
+      }
+      el.style.transform = `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) translate(-50%, -100%)`;
+    }
+  }
+
   update(game) {
+    this.markers(game);
     const p = game.player;
     const gun = p.gun;
     const target = game.points;

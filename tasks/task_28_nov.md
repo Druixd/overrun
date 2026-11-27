@@ -1,0 +1,5 @@
+- Stopped rounds stalling on a stuck or lost zombie: one that makes no progress toward you for 12 s (20 s if visible) re-enters near you, out of view. Added unit tests.
+- Rebuilt the Sentry Post model: the legs were splayed inward and crossed into a "V". It now has a braced tripod, a post and yoke, an armoured head, a barrel shroud and an ammo can with a belt.
+- Made Scrap Crate rolls fresh on every attempt instead of tied to the daily seed, and stopped the same gun coming up twice in a row.
+- Made wall-running easier to get and to trigger: Wallrunner is now rare instead of epic, the first 8 level-ups keep offering a missing movement card (Wallrunner twice as likely), and a wall at 45° ahead now starts a run. Added tests.
+- Added station markers for the Forge, Scrap Crate, toy lockers, tonics, nearby wall guns and the active altar. Each shows an icon, name and distance, dims behind walls, and the key stations stick to the screen edge. Added selection tests.
