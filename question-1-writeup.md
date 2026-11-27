@@ -2,8 +2,6 @@
 
 Lila Game Designer Written Test · Question 1 · Prototype writeup
 
-**Play:** [TK: GitHub Pages link] · **Code:** [TK: GitHub repo link] · Desktop browser, mouse and keyboard. No install.
-
 ## The pitch
 
 Overrun is a first-person, round-based zombie shooter played at movement-shooter speed: slide, wall-run and double-jump through big rooms full of ledges and catwalks. You survive rounds, spend points on guns, doors and upgrades, then summon a boss and follow it down into a new map with your build intact. It's for players who like the round-based zombie genre and have already learned how to beat it. They know the camping spot, the loop to run, the one gun that carries every match, and that's exactly why they got bored.
