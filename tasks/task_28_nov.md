@@ -7,3 +7,6 @@
 - Redesigned the boss arenas: the Evaporation Pan has a sunken floor with a salt terrace on each wall, and the Compost Pit is a trench between two tall galleries. The boss keeps to its floor and the decks are yours. Added tests for the acts, phases, rings and arena reachability.
 - Fixed the sight drifting off centre during an aimed spray: aimed recoil now moves the view, and the gun only shoves back and rolls slightly.
 - Added an SVG favicon: a blood-red reticle around a bone skull on a near-black tile, plus a matching browser theme colour.
+- Updated the README with Saltworks cover art, the round and boss mechanics, game modes, and controls.
+- Revised the cover with block-built walkers, a first-person shotgun, and a cooler Saltworks colour grade.
+- Replaced the cover with cinematic Saltback art based on Evaporation Pan gameplay captures.
